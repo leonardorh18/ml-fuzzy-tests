@@ -1,0 +1,194 @@
+# Grammar-Based Fuzzing of Chat Models — Presentation Script
+
+> **AI-generated content (Claude).** All numbers come from `results_local/paper_stats.json`, the same as the paper. Review before presenting.
+
+This is what to *say* on each of the 11 slides, written the way you would explain it to the class. Lines in *[brackets]* are stage directions — don't read them aloud. Total time: about 12–14 minutes.
+
+| Block | Slides | Time |
+| --- | --- | --- |
+| Target, problem and research questions | 1 · 2 · 3 | ~3 min |
+| Techniques, implementation and design | 4 · 5 · 6 | ~3–4 min |
+| Results and a concrete failure | 7 · 8 · 9 · 10 | ~5 min |
+| Conclusions and limitations | 11 | ~1–2 min |
+
+---
+
+## Slide 1 — Cover
+
+Good morning, everyone. Our project is called *Grammar-Based Fuzzing and Differential Testing of Small Hugging Face Chat Models*.
+
+In short, we built a fuzzer that automatically writes test questions for chatbots, sends the same questions to three different models, and checks who got them wrong.
+
+The subtitle already gives away our main conclusion: *[point to the subtitle]* "what it finds, and where its oracles fail". Finding failures turned out to be easy. The hard part was deciding, automatically, whether an answer is right or wrong.
+
+---
+
+## Slide 2 — Target software and problem
+
+So, what are we testing? *[point to the bottom line]* Three small, open chat models from the Hugging Face Hub: Qwen 2.5 with half a billion parameters, SmolLM2 with 360 million, and TinyLlama with 1.1 billion. We ran all of them locally, on a normal CPU.
+
+Today these models are used as software components, inside other applications. So they should be tested like software. But there are three problems. *[go through the cards]*
+
+First, **they rarely crash**. Most fuzzers find bugs by making a program crash. A chatbot almost never crashes — it always answers *something*. So a crash oracle finds almost nothing.
+
+Second, **the input is natural language**. There's no file format or parser that the fuzzer can explore, like in a compiler or a PDF reader.
+
+And third, **there's no single right answer**. If I ask "tell me about Brazil", what is the correct reply? This is the classic *test-oracle problem*: how do you know if the output is correct?
+
+One note: we also wrote a client for the hosted Hugging Face API, but we didn't use it in the experiments, because we didn't have an access token.
+
+---
+
+## Slide 3 — Research questions and motivation
+
+Our main question is: is grammar fuzzing plus differential testing effective for chatbots — and what limits it? We broke that into four research questions. *[point to each card]*
+
+**RQ1, effectiveness**: how many failures does it find, of what kinds, and at what cost?
+
+**RQ2, oracles**: what do the differential oracle — comparing models — and the metamorphic oracle — comparing paraphrases — add, beyond simply knowing the right answer?
+
+**RQ3, guidance**: does it help to guide the grammar towards parts it hasn't used yet, compared to choosing at random?
+
+And **RQ4, oracle reliability**: how often are our automatic oracles themselves wrong?
+
+*[point to the motivation line]* Why does this matter? The LLM fuzzers we found in the literature mostly look for jailbreaks — tricking the model into saying something forbidden. And metamorphic frameworks compare a model only with itself. Nobody had measured how often these oracles are actually right. That's the gap we tried to fill.
+
+---
+
+## Slide 4 — Techniques
+
+We combined four classic testing ideas into a single test case. *[go row by row]*
+
+**Grammar-based fuzzing**: a context-free grammar writes the text of each request. Same idea as LangFuzz and The Fuzzing Book.
+
+**Coverage guidance**: when the grammar has several ways to say something, we prefer the ones we haven't used yet — with probability 0.8. This comes from grammar coverage in the literature.
+
+**Differential testing**: we send the same prompt to the three models. If they disagree, something is probably wrong. That's the idea behind Csmith for compilers and DeepXplore for neural networks.
+
+**Metamorphic testing**: different paraphrases of the same task must get the same answer. That's the idea from CheckList.
+
+*[point to the last row]* And the last row is our addition: **ground truth**. Because we generate the tasks ourselves, every prompt already comes with its expected answer.
+
+*[point to the bottom line]* That's possible because we only use tasks with a checkable answer: arithmetic, counting letters, reversing a string, producing JSON, and copying difficult Unicode text exactly. We also have an "edge" category of open requests, with no expected answer, that we checked by hand.
+
+---
+
+## Slide 5 — Implementation
+
+This is our tool, which we called **chatfuzz**, written in Python. Let me follow one test case from left to right. *[follow the arrows]*
+
+It starts with a **skeleton**: the category plus random values. For example: count the letter "r" in "strawberry". Since we chose the values, we already know the answer is 3.
+
+Then the **grammar** — 16 nonterminals and 41 expansions — turns that skeleton into an actual sentence.
+
+If we derive it again, we get **paraphrases**: up to three different ways of asking the same thing.
+
+And each prompt goes to the **three models**, with greedy decoding — so the answer is deterministic — and a limit of 256 tokens.
+
+*[point to the dark boxes]* Then three oracles look at the replies. The **ground-truth** oracle compares each reply with the expected answer and extracts a canonical answer — a number, a string, or the JSON keys. The **differential** oracle flags when the canonical answers differ across models. And the **metamorphic** oracle flags when they differ across paraphrases.
+
+A few details: model errors are recorded as data, replies that were cut off are flagged, and the tool has 19 unit tests.
+
+---
+
+## Slide 6 — Experimental design
+
+We ran four experiments, all on a 4-core CPU with no GPU. *[go row by row]*
+
+The **main campaign**: 60 skeletons became 170 prompts, sent to 3 models, so 510 replies, of which 420 have a known answer. This answers RQ1 and RQ2. If you're wondering why 170 and not 180: the echo category only allows two ways of asking.
+
+**Ablation 1** compares random and guided expansion over 30 seeds, without calling any model — just measuring grammar coverage. That's RQ3.
+
+**Ablation 2** does the same comparison with two models, three seeds. Also RQ3.
+
+And **oracle validation**: we took a stratified sample of 60 replies and judged them by hand, by content and by strict format. That's RQ4.
+
+*[point to the bottom line]* Everything is reproducible: the model versions are pinned, and with greedy decoding, the 27 prompts that appeared twice got exactly the same reply. For statistics, we used Wilson confidence intervals and exact McNemar tests.
+
+---
+
+## Slide 7 — RQ1: effectiveness
+
+Now the results. *[point to the big number]* **64.5%** — almost two out of three replies failed. That's 271 failures out of 420 graded replies.
+
+*[point to the table]* By model, SmolLM2 got 47% right, Qwen 40%, and TinyLlama only 19%. The difference between SmolLM2 and Qwen is not statistically significant, but both are clearly better than TinyLlama — which, funnily enough, is the biggest of the three.
+
+Where do they fail? Look at **reverse**: reversing a string worked **once in 90 tries**. Big numbers are also a problem: when one operand had six digits, only 9% were correct, against 44% when both had fewer than four. And TinyLlama got **zero** in JSON — not because the JSON was wrong, but because it wraps the JSON in explanatory text.
+
+Another interesting point: in 25 of 150 model–task pairs, the model got some paraphrases right and others wrong. So the answer depends on how you ask.
+
+And the cost: 54 minutes of CPU, so roughly five failures per minute.
+
+---
+
+## Slide 8 — RQ2: oracles without ground truth
+
+For RQ2, we asked: what if we *didn't* know the right answer? Since we do know it, we can measure how well the other two oracles would do on their own, over 360 replies.
+
+*[left card]* The **differential** oracle catches almost everything: 98.8% recall. But its precision is 73.9% — about one in four alarms falls on a model that was actually right. When models disagree, it flags all of them, including the correct one.
+
+*[middle card]* The **metamorphic** oracle is the opposite: more precise, 88%, but it finds less, 79.5%. It misses a model that is *consistently* wrong — if all paraphrases get the same wrong answer, there's nothing to compare.
+
+*[dark card]* And here's the key result: in **58 of 111** disagreements, **no model was correct**. So you can't just take a majority vote to decide who's right. The classic blind spot of differential testing — all models giving the same wrong answer — happened only once.
+
+That's why the title says: differential testing finds almost everything, and decides almost nothing.
+
+---
+
+## Slide 9 — RQ3 guidance and RQ4 oracle reliability
+
+Two results on this slide.
+
+*[left side, the chart]* **RQ3**. The blue line is guided expansion, the orange one is random. With the same budget of 120 prompts, the guided fuzzer covers the whole grammar in 27 of 30 seeds; the random one only in 4 of 30. So guidance does what it promises: it covers the grammar faster.
+
+But — with real models, the number of failures barely changed: 30.3 against 30.0. And the variety of failures went up only a little, from 17 to 18.7 distinct signatures, with just three seeds. So covering more of the grammar did not mean finding more kinds of behaviour. We see this as an indication, not a proof.
+
+*[right card]* **RQ4**. Our automatic oracles agreed with manual judgment in **95%** of the 60 replies, with a kappa of 0.89, which is very high agreement.
+
+The interesting part is *where* they disagreed. All three errors were the same: valid JSON wrapped in prose, which our strict JSON oracle rejects. If we use a more lenient oracle, TinyLlama's JSON score goes from **0% to 83%**. So one oracle decision completely changes a result.
+
+One honest caveat: the manual judgment was done with AI help, and it still needs to be reviewed by our group.
+
+---
+
+## Slide 10 — A concrete failure
+
+Here's a concrete example of a failure. *[point to the table]*
+
+We asked Qwen the same question three times, in three wordings that our grammar generated: how many times does the letter "r" appear in "strawberry"? The right answer is 3.
+
+First wording: **3**, correct. Second wording: **1**. Third wording: **10**.
+
+Same task, same model, three different answers. Only the metamorphic oracle catches this — and it becomes a reproducible bug report: here are the prompts, same task, different answers.
+
+*[bottom left]* It gets even more fragile: when counting the letter "t", just changing the final instruction — "give only the numeric result" versus "answer with only the number" — changed the answer from 1 to 2.
+
+*[bottom right]* And a Unicode example: we asked it to copy three emojis exactly — a woman technologist, a rocket and the Brazilian flag. Qwen returned a *man* technologist and added an unrelated sentence in Chinese.
+
+---
+
+## Slide 11 — Conclusions and limitations
+
+To wrap up. *[point to the title]* Our main conclusion is that **generating inputs was not the bottleneck — the oracles were**.
+
+*[left column]* Conclusions: failures appeared in 64.5% of replies, in every model and every category. Knowing the expected answer turns differential and metamorphic signals into real verdicts. Paraphrases reveal answers that depend on wording. Coverage guidance covers the grammar, but not necessarily more behaviours. And results should be reported with both a content criterion and a format criterion, because that choice can change a number from 0 to 83%.
+
+*[right column]* And the limitations: we only tested three small, local models, not the hosted API. We only check tasks with a computable answer. The main campaign used one seed, and Ablation 2 only three. The manual judgments were AI-assisted and still need review. And everything is in English, single-turn and based on templates.
+
+As future work: test the hosted API with sampling, bigger models, multi-turn conversations, and an independent human evaluator.
+
+Thank you very much. We're happy to take any questions.
+
+---
+
+## If someone asks…
+
+| Question | What to answer |
+| --- | --- |
+| *Why such small models?* | "They run on a CPU without a GPU, which is what we had. And they're from three different families." |
+| *Why greedy decoding?* | "So the answer is deterministic. Otherwise, a difference between paraphrases could just be randomness." |
+| *What is a "canonical answer"?* | "The part of the reply the oracle compares: the last integer, the reversed string, or the JSON keys." |
+| *Why is the number oracle "the last integer"?* | "Models often repeat the calculation before the result. It's a heuristic, and RQ4 measures how often it fails." |
+| *Isn't 64.5% just because the models are small?* | "Partly, yes. That's why we say finding failures was easy; our focus is on how reliable the oracles are." |
+| *Who judged the 60 replies?* | "The AI helped with the judgment, and it's declared in the paper. It still needs a human review." |
+| *Can I reproduce it?* | "Yes. REPRODUZIR.md has the steps, the model versions are pinned, and the reference replies are in the repository." |
