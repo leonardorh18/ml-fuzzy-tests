@@ -95,13 +95,7 @@ Step four: each question goes to the **three models**. Three questions times thr
 
 One detail: the models answer with sentences. TinyLlama said "The numeric result of 2 + 88 is 116." So we keep only the number: 116.
 
-*[point to the dark boxes, one by one]* Now, the three oracles are just three ways of reading this grid.
-
-**Ground truth** checks every cell against 90. Only **2 of the 9** are correct — both from SmolLM2.
-
-**Differential** reads down a column: same question, different models. In "What is 2 plus 88?", we got 30, 90 and 106. They disagree, so something is wrong.
-
-**Metamorphic** reads along a row: same model, different wordings. SmolLM2 said 90, 90 — and then 288 for "Please work out". So even the model that got it right changes its answer when we change the wording.
+So in this one small example, only **2 of the 9** answers are correct — both from SmolLM2. And notice the SmolLM2 row: 90, 90, and then 288. Even the model that got it right changed its answer when we changed the wording.
 
 *[footer, quickly]* And a few details: the same prompt always gives the same reply, errors are kept as results, and the tool itself has 19 unit tests.
 

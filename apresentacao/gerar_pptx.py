@@ -142,18 +142,14 @@ for i,(a_,b_) in enumerate(steps):
     if i<3:
         ar=s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW,Inches(x+2.63),Inches(2.27),Inches(0.32),Inches(0.32)); ar.fill.solid(); ar.fill.fore_color.rgb=BLUE; ar.line.fill.background()
 t=table(s,[["Expected: 90","“How much is 2 + 88?”","“What is 2 plus 88?”","“Please work out 2 + 88.”"],
-["Qwen","100","30","200"],["SmolLM2","90","90","288"],["TinyLlama","116","106","116"]],[1.75,1.85,1.85,1.85],y=3.2,rowh=0.62,size=20)
+["Qwen","100","30","200"],["SmolLM2","90","90","288"],["TinyLlama","116","106","116"]],[2.6,3.04,3.04,3.05],y=3.2,rowh=0.62,size=20)
 for i in range(4):
     for j in range(4):
         c=t.cell(i,j); r=c.text_frame.paragraphs[0].runs[0]; c.text_frame.paragraphs[0].alignment=PP_ALIGN.CENTER
-        if i==0: r.font.size=Pt(13)
+        if i==0: r.font.size=Pt(16)
         elif j>0:
             ok=r.text=="90"; r.font.bold=True; r.font.color.rgb=GREEN if ok else ORANGE
-text(s,0.8,5.8,7.3,0.9,[("A reply is a sentence; we keep only the number: “The numeric result of 2 + 88 is 116.” → ",dict(t="116",bold=True))],size=14,color=GRAY)
-orcs=[("Ground truth","check every cell against 90","2 of 9 correct"),("Differential","read down a column","30 · 90 · 106"),("Metamorphic","read along a row","SmolLM2: 90 · 90 · 288")]
-for i,(a_,b_,c_) in enumerate(orcs):
-    y=3.2+i*0.95; box(s,8.45,y,4.08,0.85,fill=DARK,line=None)
-    text(s,8.65,y+0.03,3.8,0.8,[(dict(t=a_+": ",bold=True,color=WHITE),dict(t=b_,color=WHITE2)),(dict(t=c_,bold=True,color=RGBColor(0xF2,0xA0,0x6E)),)],size=14,anchor=MSO_ANCHOR.MIDDLE)
+text(s,0.8,5.85,11.7,0.9,[("A reply is a sentence; we keep only the number: “The numeric result of 2 + 88 is 116.” → ",dict(t="116",bold=True))],size=16,color=GRAY)
 source(s,"Real replies from the main campaign (group 0048) · same prompt → same reply (greedy, 256 tokens) · errors kept as data · 19 unit tests")
 
 # 6 design
