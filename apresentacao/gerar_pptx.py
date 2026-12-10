@@ -114,8 +114,16 @@ callout(s,(dict(t="Motivation: ",bold=True),"existing LLM fuzzers target jailbre
 
 # 4 techniques
 s=new(); header(s,"3 · TECHNIQUES","Four ideas, one test case")
-table(s,[["Technique","What it does here","Precedent"],["Grammar-based fuzzing","A context-free grammar derives the wording of each request","LangFuzz, Fuzzing Book"],["Coverage guidance","Prefers grammar expansions not yet used (b = 0.8)","1-path coverage"],["Differential testing","Same prompt to 3 models; disagreement is a signal","Csmith, DeepXplore"],["Metamorphic testing","Paraphrases of one task must get the same answer","CheckList"],["Ground truth","Each derivation carries its expected answer","our addition"]],[3.3,5.8,2.63],y=1.9,rowh=0.55,size=16,hl={(5,0),(5,1),(5,2)})
-text(s,0.8,5.75,11.7,1.0,["Verifiable tasks: arithmetic, letter counting, string reversal, JSON output, verbatim echo of hard Unicode — plus free-form edge requests with no expected answer."],size=18,color=GRAY)
+t=table(s,[["Technique","What it does here","Example: 2 + 88","Precedent"],
+["Ground truth","Each skeleton carries its expected answer","(arith, 2, +, 88) → expected 90","our addition"],
+["Grammar-based fuzzing","A context-free grammar derives the wording","<what_is> <a> <op> <b>? → “What is 2 plus 88?”","LangFuzz, Fuzzing Book"],
+["Coverage guidance","Prefers expansions not yet used (b = 0.8)","After “What is”, prefers “How much is” or “What’s the result of”","1-path coverage"],
+["Differential testing","Same prompt to 3 models; disagreement is a signal","“What is 2 plus 88?” → Qwen 30 · SmolLM2 90 · TinyLlama 106","Csmith, DeepXplore"],
+["Metamorphic testing","Paraphrases must get the same answer","Qwen, 3 wordings → 100 · 30 · 200","CheckList"]],
+[2.55,3.25,4.08,1.85],y=1.9,rowh=0.66,size=14,hl={(1,0),(1,3)})
+for i in range(1,6): 
+    r=t.cell(i,2).text_frame.paragraphs[0].runs[0]; r.font.name="Courier New"; r.font.color.rgb=BLUE; r.font.size=Pt(13)
+text(s,0.8,6.0,11.7,0.8,["One real case from the main campaign. Verifiable tasks: arithmetic, letter counting, string reversal, JSON, verbatim echo of hard Unicode — plus free-form edge requests."],size=15,color=GRAY)
 
 # 5 pipeline
 s=new(); header(s,"4 · IMPLEMENTATION","chatfuzz: from skeleton to finding")
