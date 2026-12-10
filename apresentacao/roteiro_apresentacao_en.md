@@ -57,19 +57,27 @@ And **RQ4, oracle reliability**: how often are our automatic oracles themselves 
 
 ## Slide 4 — Techniques
 
-We combined four classic testing ideas, and I'll show all four with one real example from our main run: the sum 2 plus 88. *[go card by card, left to right]*
+We combined four classic testing ideas, and I'll show all four with one real example from our main run: the sum 2 plus 88. For each one, I'll say what we **expect** and what we actually **got**. *[go card by card, left to right]*
 
-First, **grammar-based fuzzing**: a grammar writes the question. Here it wrote "What is 2 plus 88?".
+First, **grammar-based fuzzing**: a grammar writes the question. Here it wrote "What is 2 plus 88?". What do we expect as the answer? **90.** And we know that before asking anyone, because the fuzzer chose the numbers and the operation itself.
 
-Second, **coverage guidance**: next time, the fuzzer prefers a wording it hasn't used yet. So instead of "What is", it starts with something like "How much is".
+Second, **coverage guidance**: each time, the fuzzer prefers a wording it hasn't used yet. In our run, the first version said "How much is 2 + 88?", and the next one switched to "What is 2 plus 88?". The wording changes, but the expected answer doesn't: it's **still 90**.
 
-Third, **differential testing**: we ask the same question to three models. We got 30, 90 and 106. They disagree, so someone is wrong — but this alone doesn't tell us who.
+Third, **differential testing**: we ask the same question to three models. What we expect: all three agree — ideally, all three say **90**. What we got: **30, 90 and 106**. They disagree, so someone is wrong — but the disagreement alone doesn't tell us who.
 
-Fourth, **metamorphic testing**: same model, different wordings. Qwen, asked the same sum three ways, said 100, 30 and 200. Same question, three answers.
+Fourth, **metamorphic testing**: same model, different wordings. What we expect: the **same answer every time**, because it's the same question. What we got from Qwen: **100, 30 and 200**. Three wordings, three different answers — and none of them is 90.
 
-*[point to the dark bar]* And this is our addition: **ground truth**. Since we generated the question ourselves, we know the answer is 90. So we can say SmolLM2 was right and the others were wrong.
+*[point to the dark bar]* And this is our addition: **ground truth**. We compare every answer with the expected one, **90**. So now we can give a verdict: SmolLM2 was right, and Qwen and TinyLlama were wrong.
 
 *[optional, if there's time]* Each idea has a classic precedent — LangFuzz and The Fuzzing Book for grammars, Csmith and DeepXplore for differential testing, and CheckList for metamorphic testing. And all of this works because we only use tasks with a checkable answer: arithmetic, counting letters, reversing a string, JSON, and copying Unicode text exactly.
+
+| Technique | What we expect | What we got |
+| --- | --- | --- |
+| Grammar-based fuzzing | A valid question with a known answer: 90 | "What is 2 plus 88?" |
+| Coverage guidance | A new wording, same answer (90) | "How much is 2 + 88?" → "What is 2 plus 88?" |
+| Differential testing | The 3 models agree (on 90) | 30 · 90 · 106 → disagreement |
+| Metamorphic testing | Same answer in every wording | Qwen: 100 · 30 · 200 → inconsistent |
+| Ground truth | Each answer equals 90 | Only SmolLM2 was right |
 
 ---
 

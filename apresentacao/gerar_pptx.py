@@ -14,6 +14,7 @@ notes = {}
 for m in re.finditer(r"^## Slide (\d+) — .*?\n(.*?)(?=^---|^## If someone)", script, re.S|re.M):
     t = m.group(2).strip()
     t = re.sub(r"\*\*(.*?)\*\*", r"\1", t); t = re.sub(r"\*\[(.*?)\]\*", r"[\1]", t); t = re.sub(r"\*(.*?)\*", r"\1", t)
+    t = "\n".join(l for l in t.splitlines() if not l.lstrip().startswith("|")).strip()
     notes[int(m.group(1))] = t
 
 prs = Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
@@ -115,7 +116,7 @@ callout(s,(dict(t="Motivation: ",bold=True),"existing LLM fuzzers target jailbre
 # 4 techniques
 s=new(); header(s,"3 · TECHNIQUES","Four ideas, one test case")
 items=[("Grammar-based fuzzing","A grammar writes the question","“What is 2 plus 88?”"),
-("Coverage guidance","Prefer wordings not used yet","“What is” → next: “How much is”"),
+("Coverage guidance","Prefer wordings not used yet","“How much is…” → next: “What is…”"),
 ("Differential testing","Same question, 3 models","30 · 90 · 106"),
 ("Metamorphic testing","Same model, 3 wordings","100 · 30 · 200")]
 w=2.7; gap=0.31
