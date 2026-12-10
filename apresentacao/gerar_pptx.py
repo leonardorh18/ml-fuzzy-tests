@@ -114,16 +114,22 @@ callout(s,(dict(t="Motivation: ",bold=True),"existing LLM fuzzers target jailbre
 
 # 4 techniques
 s=new(); header(s,"3 · TECHNIQUES","Four ideas, one test case")
-t=table(s,[["Technique","What it does here","Example: 2 + 88","Precedent"],
-["Ground truth","Each skeleton carries its expected answer","(arith, 2, +, 88) → expected 90","our addition"],
-["Grammar-based fuzzing","A context-free grammar derives the wording","<what_is> <a> <op> <b>? → “What is 2 plus 88?”","LangFuzz, Fuzzing Book"],
-["Coverage guidance","Prefers expansions not yet used (b = 0.8)","After “What is”, prefers “How much is” or “What’s the result of”","1-path coverage"],
-["Differential testing","Same prompt to 3 models; disagreement is a signal","“What is 2 plus 88?” → Qwen 30 · SmolLM2 90 · TinyLlama 106","Csmith, DeepXplore"],
-["Metamorphic testing","Paraphrases must get the same answer","Qwen, 3 wordings → 100 · 30 · 200","CheckList"]],
-[2.55,3.25,4.08,1.85],y=1.9,rowh=0.66,size=14,hl={(1,0),(1,3)})
-for i in range(1,6): 
-    r=t.cell(i,2).text_frame.paragraphs[0].runs[0]; r.font.name="Courier New"; r.font.color.rgb=BLUE; r.font.size=Pt(13)
-text(s,0.8,6.0,11.7,0.8,["One real case from the main campaign. Verifiable tasks: arithmetic, letter counting, string reversal, JSON, verbatim echo of hard Unicode — plus free-form edge requests."],size=15,color=GRAY)
+items=[("Grammar-based fuzzing","A grammar writes the question","“What is 2 plus 88?”"),
+("Coverage guidance","Prefer wordings not used yet","“What is” → next: “How much is”"),
+("Differential testing","Same question, 3 models","30 · 90 · 106"),
+("Metamorphic testing","Same model, 3 wordings","100 · 30 · 200")]
+w=2.7; gap=0.31
+for i,(a_,b_,c_) in enumerate(items):
+    x=0.8+i*(w+gap); box(s,x,2.05,w,3.0); box(s,x,2.05,w,0.09,fill=BLUE,line=None)
+    text(s,x+0.25,2.3,w-0.45,0.8,a_,size=19,bold=True)
+    text(s,x+0.25,3.05,w-0.45,0.7,b_,size=15,color=GRAY)
+    if i==2:
+        text(s,x+0.25,3.85,w-0.45,1.1,[("30 · ",dict(t="90",color=RGBColor(0x1B,0x8A,0x5A)),dict(t=" · 106"))],size=24,bold=True,color=ORANGE,anchor=MSO_ANCHOR.MIDDLE)
+    else:
+        big = c_.startswith("100")
+        text(s,x+0.25,3.85,w-0.45,1.1,c_,size=24 if big else 19,bold=big,color=ORANGE if big else BLUE,anchor=MSO_ANCHOR.MIDDLE)
+callout(s,(dict(t="Our addition — ground truth: ",bold=True),"we generate the question, so we know the answer is ",dict(t="90",bold=True,color=RGBColor(0xF2,0xA0,0x6E)),", and can tell who is wrong."),y=5.3,h=1.1)
+source(s,"Example: one real case from the main campaign (group 0048). Precedents: LangFuzz, Fuzzing Book · 1-path coverage · Csmith, DeepXplore · CheckList.")
 
 # 5 pipeline
 s=new(); header(s,"4 · IMPLEMENTATION","chatfuzz: from skeleton to finding")

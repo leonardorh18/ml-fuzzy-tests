@@ -57,19 +57,19 @@ And **RQ4, oracle reliability**: how often are our automatic oracles themselves 
 
 ## Slide 4 — Techniques
 
-We combined four classic testing ideas into a single test case. And to make it concrete, I'll follow one real example from our main run: the sum 2 plus 88. *[point to the "Example" column]*
+We combined four classic testing ideas, and I'll show all four with one real example from our main run: the sum 2 plus 88. *[go card by card, left to right]*
 
-It starts with the last idea, which is our addition: **ground truth**. The fuzzer first draws a skeleton — the category and the values: arithmetic, 2, plus, 88. Since we chose the numbers, we already know the answer: 90.
+First, **grammar-based fuzzing**: a grammar writes the question. Here it wrote "What is 2 plus 88?".
 
-Then **grammar-based fuzzing**. A context-free grammar turns that skeleton into a sentence. The rule says "what is, a, operation, b", and that becomes "What is 2 plus 88?". Same idea as LangFuzz and The Fuzzing Book.
+Second, **coverage guidance**: next time, the fuzzer prefers a wording it hasn't used yet. So instead of "What is", it starts with something like "How much is".
 
-**Coverage guidance**: the grammar has three ways to start the question — "What is", "How much is", "What's the result of". After using "What is", the fuzzer prefers one it hasn't used yet, with probability 0.8. So the next paraphrase starts differently.
+Third, **differential testing**: we ask the same question to three models. We got 30, 90 and 106. They disagree, so someone is wrong — but this alone doesn't tell us who.
 
-**Differential testing**: we send the same prompt to the three models. For "What is 2 plus 88?", Qwen said 30, SmolLM2 said 90, and TinyLlama said 106. They disagree, so something is wrong. Here SmolLM2 was right — but notice that the differential oracle alone can't tell us which one. That's why the ground truth matters. This is the idea behind Csmith for compilers and DeepXplore for neural networks.
+Fourth, **metamorphic testing**: same model, different wordings. Qwen, asked the same sum three ways, said 100, 30 and 200. Same question, three answers.
 
-**Metamorphic testing**: different paraphrases of the same task must get the same answer. Qwen, asked the same sum in three wordings, answered 100, 30 and 200. Same question, three answers. That's the idea from CheckList.
+*[point to the dark bar]* And this is our addition: **ground truth**. Since we generated the question ourselves, we know the answer is 90. So we can say SmolLM2 was right and the others were wrong.
 
-*[point to the bottom line]* All of this works because we only use tasks with a checkable answer: arithmetic, counting letters, reversing a string, producing JSON, and copying difficult Unicode text exactly. We also have an "edge" category of open requests, with no expected answer, that we checked by hand.
+*[optional, if there's time]* Each idea has a classic precedent — LangFuzz and The Fuzzing Book for grammars, Csmith and DeepXplore for differential testing, and CheckList for metamorphic testing. And all of this works because we only use tasks with a checkable answer: arithmetic, counting letters, reversing a string, JSON, and copying Unicode text exactly.
 
 ---
 
