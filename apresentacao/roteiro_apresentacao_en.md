@@ -83,15 +83,15 @@ Fourth, **metamorphic testing**: same model, different wordings. What we expect:
 
 ## Slide 5 — Implementation
 
-This slide shows how one test goes through our tool, **chatfuzz**, using the same example: 2 plus 88. *[top row, left to right]*
+This slide shows how one test goes through our tool, **chatfuzz**, using the same example: 2 plus 88. There are four steps. *[top row, left to right]*
 
-Step one, the **skeleton**: the fuzzer picks the task and the numbers — add 2 and 88. So before asking anything, we know the answer should be **90**.
+Step one, the **skeleton**. A skeleton is the task and its values, before any words — just the data. The fuzzer draws them at random: the task is addition, the numbers are 2 and 88. Since we chose them, we already know the answer: **90**.
 
-Step two, the **grammar** writes the question: "What is 2 plus 88?".
+Step two, the **grammar**. A grammar is a set of templates with blanks — like "What is ___ plus ___?". Each blank has a few options. The grammar fills the blanks with the skeleton's values and turns it into a real sentence: "What is 2 plus 88?".
 
-Step three, **paraphrases**: it writes the same question in three ways — "How much is 2 + 88?", "What is 2 plus 88?", and "Please work out 2 + 88."
+Step three, **paraphrases**. A paraphrase is another way of asking the same question. The grammar just picks other options for the blanks: "How much is 2 + 88?", or "Please work out 2 + 88.". The words change, but the answer must still be 90.
 
-Step four: each question goes to the **three models**. Three questions times three models — that's **nine answers**. *[point to the grid]* And here they are, the real ones. Each row is a model, each column is one way of asking. Green means correct.
+Step four, the **models**: each wording goes to all **three models**. Three questions times three models — that's **nine answers**. *[point to the grid]* And here they are, the real ones. Each row is a model, each column is one way of asking. Green means correct.
 
 One detail: the models answer with sentences. TinyLlama said "The numeric result of 2 + 88 is 116." So we keep only the number: 116.
 
