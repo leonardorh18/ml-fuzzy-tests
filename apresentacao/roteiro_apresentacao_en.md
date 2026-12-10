@@ -83,19 +83,27 @@ Fourth, **metamorphic testing**: same model, different wordings. What we expect:
 
 ## Slide 5 — Implementation
 
-This is our tool, which we called **chatfuzz**, written in Python. Let me follow one test case from left to right. *[follow the arrows]*
+This slide shows how one test goes through our tool, **chatfuzz**, using the same example: 2 plus 88. *[top row, left to right]*
 
-It starts with a **skeleton**: the category plus random values. For example: count the letter "r" in "strawberry". Since we chose the values, we already know the answer is 3.
+Step one, the **skeleton**: the fuzzer picks the task and the numbers — add 2 and 88. So before asking anything, we know the answer should be **90**.
 
-Then the **grammar** — 16 nonterminals and 41 expansions — turns that skeleton into an actual sentence.
+Step two, the **grammar** writes the question: "What is 2 plus 88?".
 
-If we derive it again, we get **paraphrases**: up to three different ways of asking the same thing.
+Step three, **paraphrases**: it writes the same question in three ways — "How much is 2 + 88?", "What is 2 plus 88?", and "Please work out 2 + 88."
 
-And each prompt goes to the **three models**, with greedy decoding — so the answer is deterministic — and a limit of 256 tokens.
+Step four: each question goes to the **three models**. Three questions times three models — that's **nine answers**. *[point to the grid]* And here they are, the real ones. Each row is a model, each column is one way of asking. Green means correct.
 
-*[point to the dark boxes]* Then three oracles look at the replies. The **ground-truth** oracle compares each reply with the expected answer and extracts a canonical answer — a number, a string, or the JSON keys. The **differential** oracle flags when the canonical answers differ across models. And the **metamorphic** oracle flags when they differ across paraphrases.
+One detail: the models answer with sentences. TinyLlama said "The numeric result of 2 + 88 is 116." So we keep only the number: 116.
 
-A few details: model errors are recorded as data, replies that were cut off are flagged, and the tool has 19 unit tests.
+*[point to the dark boxes, one by one]* Now, the three oracles are just three ways of reading this grid.
+
+**Ground truth** checks every cell against 90. Only **2 of the 9** are correct — both from SmolLM2.
+
+**Differential** reads down a column: same question, different models. In "What is 2 plus 88?", we got 30, 90 and 106. They disagree, so something is wrong.
+
+**Metamorphic** reads along a row: same model, different wordings. SmolLM2 said 90, 90 — and then 288 for "Please work out". So even the model that got it right changes its answer when we change the wording.
+
+*[footer, quickly]* And a few details: the same prompt always gives the same reply, errors are kept as results, and the tool itself has 19 unit tests.
 
 ---
 

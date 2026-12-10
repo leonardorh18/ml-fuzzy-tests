@@ -133,18 +133,28 @@ callout(s,(dict(t="Our addition — ground truth: ",bold=True),"we generate the 
 source(s,"Example: one real case from the main campaign (group 0048). Precedents: LangFuzz, Fuzzing Book · 1-path coverage · Csmith, DeepXplore · CheckList.")
 
 # 5 pipeline
-s=new(); header(s,"4 · IMPLEMENTATION","chatfuzz: from skeleton to finding")
-steps=[("Skeleton","count, ‘r’, “strawberry” → 3"),("Grammar","16 nonterminals, 41 expansions"),("Paraphrases","up to 3 wordings"),("3 models","greedy, 256 tokens")]
-for i,(a,b) in enumerate(steps):
-    x=0.8+i*3.0; box(s,x,2.1,2.55,1.35)
-    text(s,x+0.2,2.2,2.2,1.2,[(dict(t=a,size=19,bold=True),),(dict(t=b,size=14,color=GRAY),)])
+s=new(); header(s,"4 · IMPLEMENTATION","chatfuzz: one test, step by step")
+GREEN=RGBColor(0x1B,0x8A,0x5A)
+steps=[("1 · Skeleton","2 + 88 → expect 90"),("2 · Grammar","writes the question"),("3 · Paraphrases","3 ways to ask"),("4 · Models","3 models answer")]
+for i,(a_,b_) in enumerate(steps):
+    x=0.8+i*3.0; box(s,x,1.95,2.6,0.95)
+    text(s,x+0.18,1.98,2.3,0.9,[(dict(t=a_,size=17,bold=True),),(dict(t=b_,size=14,color=GRAY),)],anchor=MSO_ANCHOR.MIDDLE)
     if i<3:
-        ar=s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW,Inches(x+2.6),Inches(2.6),Inches(0.35),Inches(0.35)); ar.fill.solid(); ar.fill.fore_color.rgb=BLUE; ar.line.fill.background()
-orc=[("Ground truth","reply vs. expected answer → canonical answer"),("Differential","canonical answers differ across models"),("Metamorphic","canonical answers differ across paraphrases")]
-for i,(a,b) in enumerate(orc):
-    x=0.8+i*3.99; box(s,x,3.85,3.74,1.55,fill=DARK,line=None)
-    text(s,x+0.25,3.95,3.3,1.4,[(dict(t=a,size=20,bold=True,color=WHITE),),(dict(t=b,size=15,color=WHITE2),)])
-text(s,0.8,5.8,11.7,0.5,["Python · transformers · errors recorded as data · truncation flagged · 19 unit tests"],size=16,color=GRAY)
+        ar=s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW,Inches(x+2.63),Inches(2.27),Inches(0.32),Inches(0.32)); ar.fill.solid(); ar.fill.fore_color.rgb=BLUE; ar.line.fill.background()
+t=table(s,[["Expected: 90","“How much is 2 + 88?”","“What is 2 plus 88?”","“Please work out 2 + 88.”"],
+["Qwen","100","30","200"],["SmolLM2","90","90","288"],["TinyLlama","116","106","116"]],[1.75,1.85,1.85,1.85],y=3.2,rowh=0.62,size=20)
+for i in range(4):
+    for j in range(4):
+        c=t.cell(i,j); r=c.text_frame.paragraphs[0].runs[0]; c.text_frame.paragraphs[0].alignment=PP_ALIGN.CENTER
+        if i==0: r.font.size=Pt(13)
+        elif j>0:
+            ok=r.text=="90"; r.font.bold=True; r.font.color.rgb=GREEN if ok else ORANGE
+text(s,0.8,5.8,7.3,0.9,[("A reply is a sentence; we keep only the number: “The numeric result of 2 + 88 is 116.” → ",dict(t="116",bold=True))],size=14,color=GRAY)
+orcs=[("Ground truth","check every cell against 90","2 of 9 correct"),("Differential","read down a column","30 · 90 · 106"),("Metamorphic","read along a row","SmolLM2: 90 · 90 · 288")]
+for i,(a_,b_,c_) in enumerate(orcs):
+    y=3.2+i*0.95; box(s,8.45,y,4.08,0.85,fill=DARK,line=None)
+    text(s,8.65,y+0.03,3.8,0.8,[(dict(t=a_+": ",bold=True,color=WHITE),dict(t=b_,color=WHITE2)),(dict(t=c_,bold=True,color=RGBColor(0xF2,0xA0,0x6E)),)],size=14,anchor=MSO_ANCHOR.MIDDLE)
+source(s,"Real replies from the main campaign (group 0048) · same prompt → same reply (greedy, 256 tokens) · errors kept as data · 19 unit tests")
 
 # 6 design
 s=new(); header(s,"4 · EXPERIMENTAL DESIGN","Four experiments on a 4-core CPU, no GPU")
