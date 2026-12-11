@@ -61,7 +61,7 @@ We combined four classic testing ideas, and I'll show all four with one real exa
 
 First, **grammar-based fuzzing**: a grammar writes the question. Here it wrote "What is 2 plus 88?". What do we expect as the answer? **90.** And we know that before asking anyone, because the fuzzer chose the numbers and the operation itself.
 
-Second, **coverage guidance**: each time, the fuzzer prefers a wording it hasn't used yet. In our run, the first version said "How much is 2 + 88?", and the next one switched to "What is 2 plus 88?". The wording changes, but the expected answer doesn't: it's **still 90**.
+Second, **coverage guidance**: the fuzzer remembers which words it has already used, and prefers the ones it hasn't — "What is" instead of "How much is" again, "plus" instead of "+". It picks pieces of the sentence, not whole sentences. In our run, the first version said "How much is 2 + 88?", and the next one switched to "What is 2 plus 88?". The wording changes, but the expected answer doesn't: it's **still 90**.
 
 Third, **differential testing**: we ask the same question to three models. What we expect: all three agree — ideally, all three say **90**. What we got: **30, 90 and 106**. They disagree, so someone is wrong — but the disagreement alone doesn't tell us who.
 
@@ -107,11 +107,11 @@ We ran four experiments, all on a normal computer, with no GPU. *[go card by car
 
 First, the **main campaign**: we asked the three models our questions. We started with 60 tasks — like "add 2 and 88". Each task was asked in up to three ways, so we got 170 questions. Three models answered each one: **510 answers**. This is where our main results come from — RQ1 and RQ2.
 
-The next two are **ablations**. *[point to the dark bar]* An ablation means turning one part off to see if it matters. Here, the part we turned off is the **coverage guidance**. The value **b** controls it: it's the chance of picking a wording we haven't used yet. With b = 0, the choice is fully random. With b = 0.8, it's our guided version.
+The next two are **ablations**. *[point to the dark bar]* An ablation means turning one part off to see if it matters. Here, the part we turned off is the **coverage guidance** — the fuzzer remembering which words it already used and preferring the rest. The value **b** is the chance that it follows this strategy at each choice. With **b = 0**, it never does: it picks at random and often repeats — in one test we ran, it said "Kindly" five times in eight questions and never said "Please". With **b = 0.8**, our default, it prefers an unused word 80% of the time and still picks freely the other 20%.
 
-**Ablation 1** compares guided and random without asking any model — we just count how much of the grammar gets used. We repeated it with 30 different random seeds — a seed is just the starting point of the random draw — so the result doesn't depend on luck.
+**Ablation 1** asks: does guided mode give more **variety of questions**? Here we don't ask any model. The fuzzer itself keeps a list of the grammar options it has used, so we just count: options used, out of 41. We generated 120 questions per run and repeated it with 30 different random seeds — a seed is just the starting point of the random draw — so the result doesn't depend on luck.
 
-**Ablation 2** does the same comparison, but now with two real models, and counts how many different kinds of failure appear. Both ablations answer RQ3.
+**Ablation 2** asks: does that also give more **variety of errors**? Now we do ask real models: 30 questions, in random and in guided mode, sent to Qwen and SmolLM2, three times. We count the errors, and the **kinds** of error — a kind is which model failed, on which task, with which question template. Both ablations answer RQ3.
 
 And last, the **oracle validation**: we took 60 answers and checked by hand whether our automatic oracles judged them correctly. That's RQ4.
 
@@ -153,7 +153,7 @@ Two results on this slide.
 
 *[left side, the chart]* **RQ3**. The blue line is guided expansion, the orange one is random. With the same budget of 120 prompts, the guided fuzzer covers the whole grammar in 27 of 30 seeds; the random one only in 4 of 30. So guidance does what it promises: it covers the grammar faster.
 
-But — with real models, the number of failures barely changed: 30.3 against 30.0. And the variety of failures went up only a little, from 17 to 18.7 distinct signatures, with just three seeds. So covering more of the grammar did not mean finding more kinds of behaviour. We see this as an indication, not a proof.
+But — with real models, the number of failures barely changed: 30.3 against 30.0. And the variety of failures went up only a little, from 17 to 18.7 distinct signatures, with just three seeds. So covering more of the grammar did not mean finding more kinds of behaviour. One possible reason: the models fail mostly because of the task and the numbers — big sums, reversing text — and much less because of the words we use to ask. With three seeds, we see this as an indication, not a proof.
 
 *[right card]* **RQ4**. Our automatic oracles agreed with manual judgment in **95%** of the 60 replies, with a kappa of 0.89, which is very high agreement.
 
@@ -203,4 +203,8 @@ Thank you very much. We're happy to take any questions.
 | *Why is the number oracle "the last integer"?* | "Models often repeat the calculation before the result. It's a heuristic, and RQ4 measures how often it fails." |
 | *Isn't 64.5% just because the models are small?* | "Partly, yes. That's why we say finding failures was easy; our focus is on how reliable the oracles are." |
 | *Who judged the 60 replies?* | "The AI helped with the judgment, and it's declared in the paper. It still needs a human review." |
+| *What does "guided" mean?* | "The fuzzer remembers which words it already used and prefers the others. b is the chance it does that at each choice: 0 means random, 0.8 means 80% of the time." |
+| *Why b = 0.8?* | "It's our default: mostly prefer unused words, but keep some randomness. We didn't tune it — we only compared it with b = 0. Trying other values is future work." |
+| *Who checks the coverage in Ablation 1?* | "Nobody reads the questions. The fuzzer keeps a list of the options it used, so coverage is just a count: options used divided by 41." |
+| *What is a "kind of error" in Ablation 2?* | "The combination of model, task and question template. Ten wrong sums from Qwen with the same template count as one kind." |
 | *Can I reproduce it?* | "Yes. REPRODUZIR.md has the steps, the model versions are pinned, and the reference replies are in the repository." |

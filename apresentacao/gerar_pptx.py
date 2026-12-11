@@ -167,7 +167,7 @@ for i,(a_,b_,c_,d_) in enumerate(exps):
     text(s,x+0.22,2.15,w-0.4,2.1,[(dict(t=a_,size=19,bold=True),),(dict(t=b_,size=15,color=GRAY),),(dict(t=c_,size=15,color=BLUE,bold=True),)])
     text(s,x+0.22,4.25,w-0.4,0.45,d_,size=16,bold=True,color=ORANGE)
 box(s,0.8,5.05,11.73,1.5,fill=DARK,line=None)
-gl=[("Ablation","turn one part off to see if it matters"),("b","chance of picking an unused wording: 0 = random, 0.8 = guided"),("Seed","starting point of the random draw; 30 seeds = 30 repetitions")]
+gl=[("Ablation","turn one part off to see if it matters"),("b","chance of preferring a word not used yet: 0 = random, 0.8 = guided"),("Seed","starting point of the random draw; 30 seeds = 30 repetitions")]
 for i,(a_,b_) in enumerate(gl):
     x=1.05+i*3.85
     text(s,x,5.25,3.6,1.2,[(dict(t=a_,size=18,bold=True,color=RGBColor(0xF2,0xA0,0x6E)),),(dict(t=b_,size=15,color=WHITE),)])
