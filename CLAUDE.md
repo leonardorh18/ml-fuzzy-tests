@@ -17,7 +17,7 @@ Trabalho final de uma disciplina de **teste de software / fuzzing**, em grupo de
 1. **Artefato de software** — `chatfuzz/` + `fuzz_chatbots.py` + `experiments/` + `tests/`. **Pronto.**
 2. **Avaliação experimental** — **concluída** (ver seção 6); falta revisão humana dos julgamentos manuais.
 3. **Artigo científico** — estrutura exigida: title and abstract, introduction, background and related work, research questions and objectives, methodology, experimental setup, results, discussion, threats to validity and limitations, conclusion and future work, references. Em `paper/`, **template SBC**, em inglês. **Versão completa** com números reais; faltam nomes dos autores e revisão humana. Mapa de evidências em `paper/MAPA_DE_EVIDENCIAS.md`.
-4. **Apresentação** — deve cobrir: (1) software alvo e problema, (2) pergunta de pesquisa e motivação, (3) técnicas, (4) implementação e desenho experimental, (5) resultados principais, (6) exemplo de falha/discrepância, (7) conclusões e limitações. **Feita:** https://claude.ai/artifact/F8jSSUJkvwYhfuJ6PWvjc1 (11 slides em inglês, notas em português; cópia em `apresentacao/`; PDF em `apresentacao/slides.pdf`, gerado por `apresentacao/gerar_pdf.js`). Faltam os nomes dos autores na capa. Guia em português de cada slide (Claude Docs): https://claude.ai/artifact/NZkJ6BqEJrYV7q3TwiRRja.
+4. **Apresentação** — deve cobrir: (1) software alvo e problema, (2) pergunta de pesquisa e motivação, (3) técnicas, (4) implementação e desenho experimental, (5) resultados principais, (6) exemplo de falha/discrepância, (7) conclusões e limitações. **Feita:** https://claude.ai/artifact/F8jSSUJkvwYhfuJ6PWvjc1 (11 slides em inglês, notas em português; cópia em `apresentacao/`; PDF em `apresentacao/slides.pdf`, gerado por `apresentacao/gerar_pdf.js`). Guia em português de cada slide (Claude Docs): https://claude.ai/artifact/NZkJ6BqEJrYV7q3TwiRRja. **Versão atual:** `apresentacao/slides_editavel.pptx` (texto editável, slides 4–6 refeitos com o exemplo real 2 + 88, falas nas notas) e roteiro de fala `apresentacao/roteiro_apresentacao_en.md/.pdf`; no Google Drive como "… Slides (editable, v8)". Ver `apresentacao/README.md`.
 
 O enunciado pede ir além de rodar um fuzzer: formular pergunta de pesquisa, desenhar a estratégia, experimentar, analisar e tirar conclusões **sobre a eficácia e as limitações da técnica** (não só sobre os modelos).
 
@@ -45,6 +45,9 @@ referencia/                   # respostas e resultados de referência (execuçã
 REPRODUZIR.md                 # guia de reprodução local
 validation/                   # oracle_validation.csv (RQ4, 60 respostas julgadas) e edge_labels.csv (90 respostas edge rotuladas)
 tests/                        # 19 testes unitários da ferramenta (pytest)
+apresentacao/                 # deck do projeto: slides_editavel.pptx (atual), roteiro de fala, gerar_pptx.py, cópia do deck do claude.ai
+seminario_checklist/          # seminário sobre o artigo CheckList: slides, roteiro, explicações (ver README)
+ferramentas_docs/             # md.css + md_para_pdf.js: roteiros Markdown -> PDF
 paper/                        # artigo SBC: main.tex, sections/*.tex, references.bib, sbc-template.sty, main.pdf
 apresentacao/                 # cópia do deck (claude.ai) e README com o mapa dos 7 pontos
 referencias/                  # FICHARIO.md, METODO_DE_BUSCA.md, baixar_artigos.py (PDFs fora do git)
@@ -165,11 +168,14 @@ Mudança de código nesta etapa: `consensus_wrong` deixou de considerar `echo` (
 17. Pediu o artigo completo como pesquisador sênior, baseado só em evidências, com mapa de evidências e marcadores de lacunas → Ablação 2, RQ4, análise do `edge`, `paper_stats.py`, artigo inteiro reescrito, `paper/MAPA_DE_EVIDENCIAS.md`.
 18. Pediu a apresentação refeita com os 7 pontos → deck no claude.ai + `apresentacao/`.
 20. Seminário sobre o artigo CheckList (Ribeiro et al., 2020): explicação em português (https://claude.ai/artifact/1L4MABSnfibKb7s387dTNb) e em inglês (https://claude.ai/artifact/UGBdyncasSUdZpzwASgorJ); slides do seminário em inglês, divididos entre Leonardo (contribuições e trabalhos relacionados), Eduarda (conceitos), Luis (metodologia) e Valeria (resultados e aplicação ao projeto): https://claude.ai/artifact/H2kUtV9vqwkdLNNRsoDxKc.
+21. Pediu os slides no Google Slides e roteiros de fala com "falas reais", primeiro do seminário CheckList e depois do projeto → PPTX com texto editável gerados por `gerar_pptx.py` (o conector do Drive converte para Google Slides; não há conector do Google Slides, então cada mudança vira um arquivo novo no Drive).
+22. Pediu slides 4, 5 e 6 do projeto mais fáceis de explicar → exemplo único e real (2 + 88, grupo 0048), definições de skeleton/grammar/paraphrases, glossário de ablation/b/seed; explicações de guidance, b, ablações e do teste JSON foram para as falas e para as perguntas prováveis do roteiro. Nomes alternativos para "Ablation 1/2" (ex.: "Variety of questions"/"Variety of errors") foram sugeridos, ainda sem escolha.
 19. Pediu um doc em português explicando cada slide e os testes documentados para reprodução local → guia no Claude Docs, `REPRODUZIR.md`, `referencia/`, `compare_runs.py`, revisões fixadas.
 
 ## 11. Material fora do repositório
 
 - Rascunho do artigo (inglês) no claude.ai, mesmo conteúdo das seções escritas: https://claude.ai/artifact/Ff8ZThoNqWKE1Crdhd388j
-- Apresentação atual: https://claude.ai/artifact/F8jSSUJkvwYhfuJ6PWvjc1
+- Apresentação no claude.ai (sem as mudanças dos slides 4–6): https://claude.ai/artifact/F8jSSUJkvwYhfuJ6PWvjc1
+- Google Drive (Google Slides, texto editável, criados pelo conector do Drive): projeto "Grammar-Based Fuzzing of Chat Models - Slides (editable, v8)" (https://docs.google.com/presentation/d/1matIrAqUT3y2FmhetPDwnWr6609adYcZqJsVplEklcY/edit) e roteiro "… Presentation script (EN, v8).pdf" (https://drive.google.com/file/d/1zOlL25vSUM9RLCs8VNBj7ZMZQNXF36h0/view); v1–v7 são obsoletas. Seminário: "CheckList Seminar - Slides (editable)" (https://docs.google.com/presentation/d/1Z2Xya5XCJZB7ZfUI6yBPZcozsGM9VPWohWwuv3gOsT4/edit) e "CheckList Seminar - Presentation script (EN).pdf" (https://drive.google.com/file/d/1KpSt5ax_jakByeeQQOlHpKwvEaM0MINq/view).
 - Guia dos slides em português: https://claude.ai/artifact/NZkJ6BqEJrYV7q3TwiRRja
 - **Sobre o projeto antigo (desatualizados):** doc https://claude.ai/artifact/CbXwfNptHjc4N4oXic3kb4, slides https://claude.ai/artifact/THjW9Rse5tPXpL5QcqJ296, guia em português https://claude.ai/artifact/UdCMocEWpagFZJFM9KdYUy.

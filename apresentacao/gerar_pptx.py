@@ -1,3 +1,12 @@
+#!/usr/bin/env python3
+"""Gera slides_editavel.pptx (11 slides do projeto, texto editável) com as falas do roteiro nas notas.
+Conteúdo gerado por IA (Claude). Requer python-pptx e a figura da Ablação 1 em PNG.
+
+Uso (na raiz do repositório):
+    pdftoppm -r 200 -png -singlefile paper/figures/grammar_coverage.pdf /tmp/cov
+    python apresentacao/gerar_pptx.py apresentacao/roteiro_apresentacao_en.md apresentacao/slides_editavel.pptx /tmp/cov.png
+As notas de cada slide vêm da seção "## Slide N" do roteiro (tabelas são omitidas nas notas).
+"""
 import re, sys
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu

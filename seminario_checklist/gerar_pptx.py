@@ -1,3 +1,10 @@
+#!/usr/bin/env python3
+"""Gera slides_checklist_editavel.pptx (13 slides do seminário CheckList, texto editável) com as falas nas notas.
+Conteúdo gerado por IA (Claude). Requer python-pptx.
+
+Uso (na raiz do repositório):
+    python seminario_checklist/gerar_pptx.py seminario_checklist/roteiro_apresentacao_en.md seminario_checklist/slides_checklist_editavel.pptx
+"""
 import re, sys
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
