@@ -156,9 +156,22 @@ text(s,0.8,6.0,11.7,0.6,[("A reply is a sentence; we keep only the number: “Th
 source(s,"Real replies from the main campaign (group 0048) · same prompt → same reply (greedy, 256 tokens) · errors kept as data · 19 unit tests")
 
 # 6 design
-s=new(); header(s,"4 · EXPERIMENTAL DESIGN","Four experiments on a 4-core CPU, no GPU")
-table(s,[["Experiment","Setup","Answers"],["Main campaign","60 skeletons → 170 prompts × 3 models = 510 replies (420 graded)","RQ1, RQ2"],["Ablation 1","30 seeds × 120 prompts, random (b = 0) vs. guided (b = 0.8), no models","RQ3"],["Ablation 2","3 seeds × 30 prompts × 2 models, both values of b","RQ3"],["Oracle validation","Stratified sample of 60 replies judged by content and by strict format","RQ4"]],[2.7,7.33,1.7],y=1.9,rowh=0.62,size=15)
-callout(s,("Pinned model revisions and greedy decoding make every reply reproducible: the 27 repeated prompts got identical replies. Statistics: Wilson 95% intervals, exact McNemar tests.",),y=5.6,h=1.1)
+s=new(); header(s,"4 · EXPERIMENTAL DESIGN","Four experiments on a normal CPU, no GPU")
+exps=[("Main campaign","Ask the 3 models our questions","60 tasks → 170 questions → 510 answers","RQ1 · RQ2"),
+("Ablation 1","Guidance on vs. off — no models","Count how much of the grammar gets used","RQ3"),
+("Ablation 2","Guidance on vs. off — with 2 models","Count how many kinds of failure appear","RQ3"),
+("Oracle validation","Check our oracles by hand","60 answers judged manually","RQ4")]
+w=2.7; gap=0.31
+for i,(a_,b_,c_,d_) in enumerate(exps):
+    x=0.8+i*(w+gap); box(s,x,1.95,w,2.85); box(s,x,1.95,w,0.09,fill=BLUE,line=None)
+    text(s,x+0.22,2.15,w-0.4,2.1,[(dict(t=a_,size=19,bold=True),),(dict(t=b_,size=15,color=GRAY),),(dict(t=c_,size=15,color=BLUE,bold=True),)])
+    text(s,x+0.22,4.25,w-0.4,0.45,d_,size=16,bold=True,color=ORANGE)
+box(s,0.8,5.05,11.73,1.5,fill=DARK,line=None)
+gl=[("Ablation","turn one part off to see if it matters"),("b","chance of picking an unused wording: 0 = random, 0.8 = guided"),("Seed","starting point of the random draw; 30 seeds = 30 repetitions")]
+for i,(a_,b_) in enumerate(gl):
+    x=1.05+i*3.85
+    text(s,x,5.25,3.6,1.2,[(dict(t=a_,size=18,bold=True,color=RGBColor(0xF2,0xA0,0x6E)),),(dict(t=b_,size=15,color=WHITE),)])
+source(s,"Same question → same answer (pinned models, greedy decoding) · statistics: Wilson intervals, McNemar tests")
 
 # 7 rq1
 s=new(); header(s,"5 · RESULTS · RQ1 EFFECTIVENESS","Almost two in three replies failed")

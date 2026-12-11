@@ -103,17 +103,19 @@ So in this one small example, only **2 of the 9** answers are correct — both f
 
 ## Slide 6 — Experimental design
 
-We ran four experiments, all on a 4-core CPU with no GPU. *[go row by row]*
+We ran four experiments, all on a normal computer, with no GPU. *[go card by card, left to right]*
 
-The **main campaign**: 60 skeletons became 170 prompts, sent to 3 models, so 510 replies, of which 420 have a known answer. This answers RQ1 and RQ2. If you're wondering why 170 and not 180: the echo category only allows two ways of asking.
+First, the **main campaign**: we asked the three models our questions. We started with 60 tasks — like "add 2 and 88". Each task was asked in up to three ways, so we got 170 questions. Three models answered each one: **510 answers**. This is where our main results come from — RQ1 and RQ2.
 
-**Ablation 1** compares random and guided expansion over 30 seeds, without calling any model — just measuring grammar coverage. That's RQ3.
+The next two are **ablations**. *[point to the dark bar]* An ablation means turning one part off to see if it matters. Here, the part we turned off is the **coverage guidance**. The value **b** controls it: it's the chance of picking a wording we haven't used yet. With b = 0, the choice is fully random. With b = 0.8, it's our guided version.
 
-**Ablation 2** does the same comparison with two models, three seeds. Also RQ3.
+**Ablation 1** compares guided and random without asking any model — we just count how much of the grammar gets used. We repeated it with 30 different random seeds — a seed is just the starting point of the random draw — so the result doesn't depend on luck.
 
-And **oracle validation**: we took a stratified sample of 60 replies and judged them by hand, by content and by strict format. That's RQ4.
+**Ablation 2** does the same comparison, but now with two real models, and counts how many different kinds of failure appear. Both ablations answer RQ3.
 
-*[point to the bottom line]* Everything is reproducible: the model versions are pinned, and with greedy decoding, the 27 prompts that appeared twice got exactly the same reply. For statistics, we used Wilson confidence intervals and exact McNemar tests.
+And last, the **oracle validation**: we took 60 answers and checked by hand whether our automatic oracles judged them correctly. That's RQ4.
+
+*[footer, quickly]* And everything is repeatable: the same question always gets the same answer.
 
 ---
 
